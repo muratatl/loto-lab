@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Loto Lab">
+
+<title>Loto Simülatörü V2</title>
+<style>
+:root{--bg:#101827;--cd:#172235;--tx:#eef3fb;--mu:#9aa9bd;--bd:#2b3a50;--ac:#e3b65a;--rd:#b84c58;--ok:#55c69a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+
+:root{color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1{font:700 28px/1.15 Georgia,"Times New Roman",serif;margin:0 0 4px}
+h2{font:700 18px Georgia,serif;margin:0 0 10px}
+.sub{color:var(--mu);margin:0 0 18px;font-size:13px}
+section{background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--mu);margin:8px 0 3px}
+textarea,select,input[type=number]{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:8px;font:inherit}
+textarea{height:130px;font-size:13px}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chk{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:14px}.chk label{display:flex;gap:5px;align-items:center;margin:0;color:var(--tx)}
+button{background:var(--rd);color:#fff;border:0;border-radius:6px;padding:10px 14px;font:600 14px inherit;cursor:pointer;margin:10px 8px 0 0}
+button.g{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.pair{display:flex;gap:10px;flex-wrap:wrap}.pair div{flex:1 1 200px;border:1px solid var(--ac);border-radius:8px;padding:10px}
+.pair b{display:block;font:700 22px Georgia,serif;color:var(--ac)}.pair small{color:var(--mu)}
+.b{display:inline-flex;width:38px;height:38px;border-radius:50%;border:2px solid var(--bd);align-items:center;justify-content:center;font:700 15px Georgia,serif;margin:0 5px 5px 0}
+.b.l{border-color:var(--ac);color:var(--ac)}.b.p{background:var(--rd);border-color:var(--rd);color:#fff}
+.k{border:1px solid var(--bd);border-left:4px solid var(--rd);border-radius:6px;padding:10px 10px 6px;margin-bottom:10px;position:relative}
+.k:after{content:"";position:absolute;right:56px;top:0;bottom:0;border-left:2px dotted var(--bd)}
+.k .n{position:absolute;right:14px;top:10px;color:var(--mu);font:700 16px Georgia,serif}
+.k p{margin:2px 64px 4px 0;font-size:12px;color:var(--mu)}.t{display:inline-block;font-size:12px;border:1px solid var(--ok);color:var(--ok);border-radius:4px;padding:1px 6px;margin:0 4px 4px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--bd)}
+.w{color:var(--mu);font-size:12px}
+
+.analytics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.metric{border:1px solid var(--bd);border-radius:8px;padding:10px;min-width:0}
+.metric strong{display:block;font:700 20px Georgia,serif;color:var(--ac)}
+.metric small{color:var(--mu)}
+.freq{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}
+.freq-item{border:1px solid var(--bd);border-radius:6px;padding:6px 3px;text-align:center;font-size:12px}
+.freq-item b{display:block;font-size:15px}
+.freq-item i{display:block;height:4px;background:var(--ac);border-radius:4px;margin-top:4px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pill{border:1px solid var(--bd);border-radius:20px;padding:3px 8px;font-size:12px}
+.note{background:var(--bg);border-radius:6px;padding:9px;color:var(--mu);font-size:12px}
+@media(max-width:420px){.analytics{grid-template-columns:1fr}.freq{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+</style>
+</head>
+<body>
+<main aria-label="Loto Lab Süper Loto analiz uygulaması">
+<h1>Loto Lab</h1>
+<p class="sub">Süper Loto analiz ve simülasyon laboratuvarı. Geçmiş çekilişleri incele, mevcut kurallarla kolonlar üret ve sonuçları geriye dönük test et. Hiçbir sistem kazancı garanti etmez; her çekiliş bağımsızdır.</p>
+<p class="w" style="margin-top:-10px">Verilerin bu cihazda saklanır; sunucuya gönderilmez. Paylaşım bağlantısı herkese açıktır.</p>
+
+<section>
+<h2>1. Çekilişler</h2>
+<label for="g">Oyun</label>
+<select id="g"><option value="60">Süper Loto (1–60)</option><option value="90">Çılgın Sayısal (1–90)</option></select>
+<label for="t">Her satıra bir çekiliş: ilk 6 sayı alınır (tarih, Joker, SüperStar yok sayılır)</label>
+<textarea id="t" spellcheck="false"></textarea>
+<label for="f">veya dosya yükle (.txt, .csv)</label>
+<input type="file" id="f" accept=".txt,.csv,text/plain,text/csv">
+<div class="chk"><label><input type="checkbox" id="rev"> Liste en yeni çekilişten başlıyor</label></div>
+<button id="b0" class="g">2026 verilerini yükle</button><button id="b1">Kaydet ve tara</button>
+<p class="w" id="st"></p>
+</section>
+
+<section id="sc"></section>
+
+<section id="deep"><h2>Ek veri analizi</h2><p class="w">Çekiliş verileri yüklendiğinde frekans, gecikme ve yakın dönem dağılımı burada gösterilir.</p></section>
+
+<section>
+<h2>2. Kurallar</h2>
+<div class="row">
+<div><label for="nc">Kolon</label><input type="number" id="nc" value="8" min="1" max="20"></div>
+<div><label for="pr">Asal adedi</label><input type="number" id="pr" value="2" min="0" max="6"></div>
+<div><label for="cy">Taşıma adedi</label><input type="number" id="cy" value="1" min="0" max="3"></div>
+<div><label for="tp">Tema/kolon</label><input type="number" id="tp" value="2" min="0" max="5"></div>
+</div>
+<div class="chk" id="th">
+<label><input type="checkbox" value="1" checked> 1 Doğurganlık</label>
+<label><input type="checkbox" value="3" checked> 3 Ardışıklık</label>
+<label><input type="checkbox" value="4" checked> 4 Ayna</label>
+<label><input type="checkbox" value="7" checked> 7 Ritim</label>
+<label><input type="checkbox" value="8" checked> 8 Aşk çifti</label>
+</div>
+<p class="w">Her kolonda sabit: tek/çift 2–4, düşük/yüksek 2–4, en fazla 3 sayı ≤31, hiçbir sayı kolonların %30’undan fazlasında yok, iki kolon en fazla 3 sayı paylaşır.</p>
+<button id="b2">Kolon üret</button><button id="b3" class="g">Geriye dönük test</button><button id="cp" class="g">Kopyala</button>
+</section>
+
+<section id="out"></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),
+P=new Set([2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89]),
+SAMPLE=`34 36 39 45 53 55
+20 21 23 26 32 37
+6 9 25 29 45 57
+3 7 12 22 23 55
+3 8 10 12 32 42
+7 19 23 32 48 55
+1 22 27 41 44 46
+9 24 25 33 44 52
+6 26 32 43 48 54
+1 2 36 42 49 55
+12 20 23 38 49 50
+1 7 16 34 38 42
+1 4 7 8 11 41
+7 17 21 25 32 52
+21 33 43 47 55 59
+14 24 34 42 51 60
+8 18 21 29 36 38
+9 29 36 46 47 52
+3 5 10 22 23 52
+9 16 31 34 40 58
+2 14 31 38 47 54
+6 8 43 49 58 60
+14 16 30 42 46 55
+6 19 31 39 47 51
+3 19 26 37 44 57
+3 14 27 32 43 44
+17 18 21 27 37 51
+3 11 16 25 37 41
+11 41 43 44 51 57
+7 9 14 36 52 55
+3 22 38 41 44 50
+5 12 21 28 35 42
+1 6 7 19 31 44
+18 21 34 43 47 50
+8 9 20 30 33 55
+7 9 20 22 28 39
+7 14 17 25 42 49
+1 17 28 30 32 42
+2 16 35 51 52 56
+6 11 22 36 37 53
+1 3 14 19 48 56
+10 29 36 42 46 52
+6 18 33 40 50 58
+11 19 23 27 28 39
+13 19 21 30 42 43
+15 20 29 51 56 57
+1 11 26 49 55 59
+8 31 35 36 49 55
+9 26 30 39 41 45
+6 36 38 44 49 53
+2 14 22 34 48 59
+25 35 39 41 54 56
+1 13 19 27 42 56
+14 20 31 35 38 39
+1 11 20 33 35 47
+1 8 31 38 40 56
+2 19 28 30 31 37
+13 18 35 45 46 50
+4 9 11 19 24 26
+3 23 27 47 50 53
+7 21 23 25 37 51
+19 22 28 30 44 46
+9 17 38 47 54 58
+12 21 23 45 49 55
+2 4 13 16 48 58
+15 18 20 31 43 56
+4 6 7 10 20 28
+2 8 21 24 36 47
+10 11 35 38 41 57
+15 19 30 38 57 60
+3 26 27 32 44 46
+8 14 23 32 58 60
+3 27 29 33 34 58
+5 6 24 37 43 48
+4 29 30 31 37 39
+5 11 31 46 51 56
+3 6 12 14 23 47
+6 8 15 18 19 29
+6 32 37 38 40 57
+40 41 46 52 57 60
+4 26 30 38 51 53
+3 16 35 44 50 57
+14 15 20 30 36 44
+7 8 13 27 37 55
+6 26 30 33 38 46
+11 32 33 47 53 59
+2 13 30 52 58 60
+2 11 43 47 48 58
+6 9 22 27 41 46
+3 6 24 50 51 53
+1 25 28 41 55 56
+1 4 7 16 30 60
+16 23 24 42 46 57
+24 27 38 41 49 50
+10 27 31 32 39 54
+7 16 22 39 40 60
+18 24 32 34 52 60
+8 20 38 45 49 50
+16 28 45 49 52 54
+8 21 25 46 48 57
+13 25 26 34 35 38
+13 19 29 31 34 53
+15 26 27 41 49 52
+6 16 25 30 33 46
+28 30 40 42 47 59
+3 15 20 23 30 60
+27 30 31 41 43 57
+2 12 37 52 59 60
+17 28 31 44 48 53
+7 23 42 45 47 59
+2 23 33 43 44 47
+10 16 30 38 50 59
+14 16 43 54 55 56
+3 15 43 48 50 52
+3 6 17 18 20 39
+16 26 44 46 57 59
+2 25 42 45 53 54
+14 15 34 38 50 56
+9 17 31 34 51 55
+7 14 20 43 46 56
+11 16 21 36 39 58
+16 18 22 31 37 55
+18 45 54 56 57 60
+31 32 39 45 49 54
+16 23 32 38 51 52
+4 10 14 19 51 52
+7 8 32 35 49 51
+1 3 5 18 28 59
+7 14 30 37 40 42
+12 14 40 42 52 57
+8 9 10 27 38 46
+17 27 32 39 54 60
+5 16 22 43 53 58
+1 30 36 41 48 56
+19 22 35 43 46 59
+16 25 27 29 52 56
+7 24 38 40 53 54
+9 12 17 24 35 39
+18 28 30 42 50 59
+2 12 19 47 51 58
+3 12 19 21 25 46
+10 17 28 32 33 42
+3 7 11 29 31 38
+2 18 25 29 34 42`;
+let D=[],LAST=[],OUT=[];
+const N=()=>+$('#g').value,key=()=>'lotosim2_'+N(),rnd=n=>Math.floor(Math.random()*n)+1;
+function parse(t){const m=N();let r=t.split(/\n/).map(l=>(l.replace(/[cç]ekili\S*\s*(no:?\s*)?\d+/gi,' ').replace(/\d{1,2}[.\/]\d{1,2}[.\/]\d{2,4}/g,' ').match(/\b\d{1,2}\b/g)||[]).map(Number).filter(x=>x>=1&&x<=m)).map(a=>[...new Set(a)].slice(0,6)).filter(a=>a.length==6).map(a=>a.sort((x,y)=>x-y));return $('#rev').checked?r.reverse():r}
+function stats(d){const pc={},fc={};d.forEach(c=>{c.forEach(x=>fc[x]=(fc[x]||0)+1);for(let i=0;i<6;i++)for(let j=i+1;j<6;j++){const k=c[i]+'-'+c[j];pc[k]=(pc[k]||0)+1}});
+const L=Object.entries(pc).map(([k,v])=>{const [a,b]=k.split('-').map(Number);return{a,b,v,s:(fc[a]||0)+(fc[b]||0)}}).sort((x,y)=>y.v-x.v||y.s-x.s);
+return{fc,L,ana:L[0],kat:L.find(p=>p.b%p.a==0&&(p.b/p.a==2||p.b/p.a==3))}}
+const rv=a=>a>9&&a%10?+String(a).split('').reverse().join(''):0,
+R={'1':c=>c.some((a,i)=>c.some((b,j)=>j>i&&c.includes(a+b))),'3':c=>c.some((a,i)=>c[i+1]-a==1),
+'4':c=>c.some(a=>{const r=rv(a);return r>a&&c.includes(r)}),
+'7':c=>{let n=0;for(let i=0;i<6;i++)for(let j=i+1;j<6;j++)if(c[j]-c[i]==2)n++;return n>=2}};
+function base(c,last,o){const odd=c.filter(x=>x%2).length,lo=c.filter(x=>x<=N()/2).length;
+return odd>=2&&odd<=4&&lo>=2&&lo<=4&&c.filter(x=>x<=31).length<=3&&c.filter(x=>P.has(x)).length==o.pr&&c.filter(x=>last.includes(x)).length==o.cy}
+function col(th,p,last,o,use,prev,tries){
+for(let t=0;t<tries;t++){const s=new Set();if(th.includes('8')&&p){s.add(p.a);s.add(p.b)}
+while(last.filter(x=>s.has(x)).length<o.cy&&s.size<6)s.add(last[rnd(last.length)-1]);
+while(s.size<6)s.add(rnd(N()));
+const c=[...s].sort((a,b)=>a-b);
+if(!base(c,last,o)||!th.every(k=>k=='8'?(p&&c.includes(p.a)&&c.includes(p.b)):R[k](c)))continue;
+if(c.some(x=>(use[x]||0)>=o.mu)||prev.some(q=>q.filter(x=>c.includes(x)).length>3)||c.join()==last.join())continue;
+return c}return null}
+function gen(h,o,tries){const st=stats(h),last=h[h.length-1],pairs=[st.ana,st.kat].filter(Boolean),
+E=o.th.filter(k=>k!='8'||pairs.length),out=[],use={};let n8=0;
+for(let i=0;i<o.nc;i++){const th=[];if(E.length)for(let j=0;j<o.tp;j++){const k=E[(i*o.tp+j)%E.length];if(!th.includes(k))th.push(k)}
+const p=th.includes('8')?pairs[n8++%pairs.length]:null,c=col(th,p,last,o,use,out.filter(Boolean),tries);
+out.push(c);if(c)c.forEach(x=>use[x]=(use[x]||0)+1)}
+return{out,st,last}}
+function opts(){const g=id=>+$(id).value;return{nc:g('#nc'),pr:g('#pr'),cy:g('#cy'),tp:g('#tp'),mu:Math.max(3,Math.ceil(g('#nc')*.3)),th:[...document.querySelectorAll('#th input:checked')].map(i=>i.value)}}
+function feat(c,last,st){const f=[],s=new Set(c);
+const sm=[];c.forEach((a,i)=>c.forEach((b,j)=>{if(j>i&&s.has(a+b))sm.push(a+'+'+b+'='+(a+b))}));if(sm.length)f.push('Doğurganlık '+sm.slice(0,2).join(', '));
+const ar=c.filter((a,i)=>c[i+1]-a==1).map(a=>a+'-'+(a+1));if(ar.length)f.push('Ardışık '+ar.join(', '));
+const ay=c.filter(a=>rv(a)>a&&s.has(rv(a))).map(a=>a+'-'+rv(a));if(ay.length)f.push('Ayna '+ay.join(', '));
+const rt=[];for(let i=0;i<6;i++)for(let j=i+1;j<6;j++)if(c[j]-c[i]==2)rt.push(c[i]+'-'+c[j]);if(rt.length>1)f.push('Ritim '+rt.join(', '));
+[st.ana,st.kat].forEach((p,i)=>{if(p&&s.has(p.a)&&s.has(p.b))f.push((i?'Katlı':'Ana')+' çift '+p.a+'-'+p.b)});return f}
+
+function deepStats(d){
+ const max=N(),freq=Array(max+1).fill(0),lastAt=Array(max+1).fill(-1),recent10=Array(max+1).fill(0),recent20=Array(max+1).fill(0);
+ d.forEach((draw,i)=>draw.forEach(x=>{freq[x]++;lastAt[x]=i;if(i>=Math.max(0,d.length-10))recent10[x]++;if(i>=Math.max(0,d.length-20))recent20[x]++;}));
+ const rows=Array.from({length:max},(_,i)=>{const x=i+1;return{n:x,f:freq[x],delay:lastAt[x]<0?d.length:d.length-1-lastAt[x],r10:recent10[x],r20:recent20[x]}});
+ const hot=[...rows].sort((a,b)=>b.f-a.f||a.n-b.n).slice(0,8);
+ const cold=[...rows].sort((a,b)=>a.f-b.f||a.n-b.n).slice(0,8);
+ const delayed=[...rows].sort((a,b)=>b.delay-a.delay||a.n-b.n).slice(0,8);
+ const recent=[...rows].sort((a,b)=>b.r10-a.r10||b.r20-a.r20||a.n-b.n).slice(0,8);
+ const maxF=Math.max(1,...freq);
+ const bars=rows.map(x=>`<div class="freq-item"><b>${x.n}</b>${x.f}<i style="width:${Math.round(x.f/maxF*100)}%"></i></div>`).join('');
+ const tags=a=>a.map(x=>`<span class="pill">${x.n} <b>${x.f} kez</b></span>`).join('');
+ const delayTags=a=>a.map(x=>`<span class="pill">${x.n} <b>${x.delay} çekiliş</b></span>`).join('');
+ $('#deep').innerHTML=`<h2>Ek veri analizi</h2>
+ <div class="analytics">
+ <div class="metric"><small>Toplam çekiliş</small><strong>${d.length}</strong><small>Her çekilişte 6 sayı</small></div>
+ <div class="metric"><small>Veri kapsamı</small><strong>1–${max}</strong><small>Oyunun sayı aralığı</small></div>
+ </div>
+ <label>Genel frekans dağılımı · sayı altında görülme adedi</label><div class="freq">${bars}</div>
+ <div class="analytics" style="margin-top:12px">
+ <div class="metric"><b>En sık çıkan 8 sayı</b><div class="pills">${tags(hot)}</div></div>
+ <div class="metric"><b>En az çıkan 8 sayı</b><div class="pills">${tags(cold)}</div></div>
+ <div class="metric"><b>En uzun süredir çıkmayan 8 sayı</b><div class="pills">${delayTags(delayed)}</div></div>
+ <div class="metric"><b>Son 10 çekilişte öne çıkanlar</b><div class="pills">${tags(recent)}</div></div>
+ </div>
+ <p class="note">Frekans ve gecikme değerleri yalnızca geçmiş çekilişlerin betimsel özetidir. Bir sayının geçmişte sık, seyrek veya uzun süredir çıkmamış olması sonraki çekilişte çıkma olasılığını değiştirmez.</p>`;
+}
+
+function scan(){D=parse($('#t').value);LAST=D[D.length-1]||[];deepStats(D);
+try{localStorage.setItem(key(),JSON.stringify({t:$('#t').value,r:$('#rev').checked}))}catch(e){}
+$('#st').textContent=D.length+' geçerli çekiliş okundu'+(LAST.length?'. Son çekiliş: '+LAST.join(' – '):'.')+(D.length?' · Analiz güncellendi.':'');
+if(D.length<2){$('#sc').innerHTML='<h2>Çift taraması</h2><p class="w">En az 2 çekiliş gerekli.</p>';return}
+const st=stats(D),box=(t,p)=>p?`<div><small>${t}</small><b>${p.a} – ${p.b}</b><small>${p.v} kez birlikte çıktı</small></div>`:`<div><small>${t}</small><b>yok</b></div>`;
+$('#sc').innerHTML=`<h2>Çift taraması</h2><div class="pair">${box('Ana çift (en sık birlikte)',st.ana)}${box('Katlı çift (2 veya 3 katı)',st.kat)}</div>
+<p class="w">En sık 5 çift: ${st.L.slice(0,5).map(p=>p.a+'-'+p.b+' ('+p.v+')').join(', ')}<br>En sık 6 sayı: ${Object.entries(st.fc).sort((a,b)=>b[1]-a[1]).slice(0,6).map(e=>e[0]+' ('+e[1]+')').join(', ')}</p>`}
+function chips(c,last){return c.map(x=>`<span class="b${last.includes(x)?' l':''}">${x}</span>`).join('')}
+function make(){if(D.length<2){$('#out').innerHTML='<p class="w">Önce en az 2 çekiliş yükle.</p>';return}
+const o=opts(),r=gen(D,o,200000);OUT=r.out.filter(Boolean);
+$('#out').innerHTML=`<h2>Kolonlar</h2><p class="w">Altın çerçeveli sayılar son çekilişten taşınanlar.</p>`+r.out.map((c,i)=>{
+if(!c)return`<div class="k"><p>Kolon ${i+1}: bu kurallarla üretilemedi. Tema veya asal/taşıma adedini gevşet.</p></div>`;
+const odd=c.filter(x=>x%2).length,lo=c.filter(x=>x<=N()/2).length;
+return`<div class="k"><span class="n">${i+1}</span>${chips(c,r.last)}<p>${odd}T/${6-odd}Ç · ${lo}D/${6-lo}Y · ≤31: ${c.filter(x=>x<=31).length} · asal: ${c.filter(x=>P.has(x)).join(', ')||'–'}</p>${feat(c,r.last,r.st).map(t=>`<span class="t">${t}</span>`).join('')}</div>`}).join('')}
+function bt(){if(D.length<12){$('#out').innerHTML='<p class="w">Test için en az 12 çekiliş gerekli.</p>';return}
+$('#out').innerHTML='<p class="w">Hesaplanıyor…</p>';
+setTimeout(()=>{const o=opts(),K=Math.min(40,D.length-10);let a=0,b=0,a3=0,b3=0,cs=0,mx=0,my=0;
+for(let t=D.length-K;t<D.length;t++){const {out}=gen(D.slice(0,t),o,20000);
+out.filter(Boolean).forEach(c=>{const x=c.filter(v=>D[t].includes(v)).length;a+=x;cs++;if(x>=3)a3++;mx=Math.max(mx,x);
+const rc=new Set();while(rc.size<6)rc.add(rnd(N()));const y=[...rc].filter(v=>D[t].includes(v)).length;b+=y;if(y>=3)b3++;my=Math.max(my,y)})}
+const f=v=>v.toFixed(2);
+$('#out').innerHTML=`<h2>Geriye dönük test</h2><p class="w">Son ${K} çekiliş için, her seferinde yalnızca o çekilişten önceki veriyle ${cs} kolon üretildi ve aynı sayıda tamamen rastgele kolonla karşılaştırıldı.</p>
+<table><tr><th></th><th>Simülatör</th><th>Rastgele</th></tr><tr><td>Kolon başına ortalama tutan</td><td>${f(a/cs)}</td><td>${f(b/cs)}</td></tr>
+<tr><td>3+ tutan kolon</td><td>${a3}</td><td>${b3}</td></tr><tr><td>En iyi kolon</td><td>${mx}</td><td>${my}</td></tr></table>
+<p class="w">Teorik beklenti: kolon başına ${f(36/N())} sayı. İki sütun birbirine yakınsa kurallar kazanç avantajı sağlamıyor demektir; kurallar yalnızca kolonları düzenler.</p>`},30)}
+function load(){let s=null;try{s=JSON.parse(localStorage.getItem(key())||'null')}catch(e){}
+$('#t').value=(s&&typeof s.t==='string'&&s.t.trim())?s.t:(N()==60?SAMPLE:'');$('#rev').checked=s?s.r:false;scan()}
+$('#g').onchange=load;$('#b0').onclick=()=>{$('#t').value=SAMPLE;$('#rev').checked=false;scan();$('#st').textContent=D.length+' gömülü 2026 çekilişi yüklendi.'};$('#b1').onclick=scan;$('#b2').onclick=()=>{scan();make()};$('#b3').onclick=()=>{scan();bt()};
+
+$('#f').onchange=e=>{
+ const input=e.target, f=input.files&&input.files[0];
+ if(!f)return;
+ const name=f.name||'Dosya', ext=name.toLowerCase().split('.').pop();
+ if(!['txt','csv'].includes(ext)){ $('#st').textContent='Desteklenmeyen dosya türü. .txt veya .csv seç.';input.value='';return; }
+ $('#st').textContent=name+' okunuyor…';
+ const done=content=>{
+  if(!String(content||'').trim()){ $('#st').textContent=name+' boş veya okunamadı. 2026 verilerini yükle düğmesini kullanabilirsin.';return; }
+  $('#t').value=String(content).replace(/^\uFEFF/,'');
+  scan();
+  $('#st').textContent=name+' içe aktarıldı · '+D.length+' çekiliş okundu.';
+ };
+ try{
+  const reader=new FileReader();
+  reader.onload=()=>{done(reader.result);input.value='';};
+  reader.onerror=()=>{$('#st').textContent=name+' okunamadı. Safari üzerinden açıp tekrar deneyebilirsin.';input.value='';};
+  reader.readAsText(f,'UTF-8');
+ }catch(err){
+  $('#st').textContent=name+' okunamadı. 2026 verilerini yükle düğmesini kullanabilirsin.';
+ }
+};
+
+$('#cp').onclick=()=>{const x=OUT.map((c,i)=>(i+1)+'. '+c.join(' - ')).join('\n');try{navigator.clipboard.writeText(x);$('#cp').textContent='Kopyalandı'}catch(e){}setTimeout(()=>$('#cp').textContent='Kopyala',1500)};
+load();
+
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+ navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
